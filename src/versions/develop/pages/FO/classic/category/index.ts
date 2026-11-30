@@ -190,7 +190,7 @@ class CategoryPage extends FOBasePage implements FoCategoryPageInterface {
     this.searchFiltersSuppliersDropdown = `${this.searchFiltersSuppliers} .suppliers-sort.dropdown`;
 
     // Wishlist
-    this.wishlistModal = '.wishlist-add-to .wishlist-modal.show';
+    this.wishlistModal = '.wishlist-add-to .wishlist-modal:is(.show, .in)';
     this.wishlistModalListItem = `${this.wishlistModal} ul.wishlist-list li.wishlist-list-item:nth-child(1)`;
     this.wishlistToast = '.wishlist-toast .wishlist-toast-text';
 

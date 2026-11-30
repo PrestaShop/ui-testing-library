@@ -52,24 +52,24 @@ class FoModalWishlistPage extends FOBasePage implements FoModalWishlistPageInter
     this.messageWishlistCreated = 'The list has been properly created';
 
     // Modal "Login"
-    this.modalLogin = '.wishlist-login .wishlist-modal.show';
+    this.modalLogin = '.wishlist-login .wishlist-modal:is(.show, .in)';
     this.modalLoginBtnCancel = `${this.modalLogin} div.modal-footer button[data-dismiss="modal"]`;
     this.modalLoginBtnLogin = `${this.modalLogin} div.modal-footer a`;
 
     // Modal "Add to"
-    this.modalAddTo = '.wishlist-add-to .wishlist-modal.show';
+    this.modalAddTo = '.wishlist-add-to .wishlist-modal:is(.show, .in)';
     this.modalAddToTitle = `${this.modalAddTo} .modal-title`;
     this.modalAddToListItem = (nth: number) => `${this.modalAddTo} ul.wishlist-list li.wishlist-list-item:nth-child(${nth})`;
     this.modalAddToCreateNewList = `${this.modalAddTo} .modal-footer a.wishlist-add-to-new`;
 
     // Modal "Share"
-    this.modalShare = '.wishlist-share .wishlist-modal.show';
+    this.modalShare = '.wishlist-share .wishlist-modal:is(.show, .in)';
     this.modalShareBtnCancel = `${this.modalShare} div.modal-footer button[data-dismiss="modal"]`;
     this.modalShareBtnShare = `${this.modalShare} div.modal-footer button.btn-primary`;
 
     // Modal "Create"
-    this.modalCreate = '.wishlist-create .wishlist-modal.show';
-    this.modalCreateInputName = `${this.modalCreate} div.modal-body #input2`;
+    this.modalCreate = '.wishlist-create .wishlist-modal:is(.show, .in)';
+    this.modalCreateInputName = `${this.modalCreate} div.modal-body :is(#input2, input[name="name"])`;
     this.modalCreateBtnCancel = `${this.modalCreate} div.modal-footer button[data-dismiss="modal"]`;
     this.modalCreateBtnCreate = `${this.modalCreate} div.modal-footer button.btn-primary`;
 

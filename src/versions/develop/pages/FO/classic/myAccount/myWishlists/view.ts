@@ -59,7 +59,7 @@ class FoMyWishlistsViewPage extends FOBasePage implements FoMyWishlistsViewPageI
     this.productListItemNthBtnDelete = (nth: number) => `${this.productListItemNth(nth)} .wishlist-button-add`;
 
     // Modal "Delete"
-    this.modalDelete = '.wishlist-delete .wishlist-modal.show';
+    this.modalDelete = '.wishlist-delete .wishlist-modal:is(.show, .in)';
     this.modalDeleteBtnRemove = `${this.modalDelete} div.modal-footer button.btn-primary`;
 
     // Toast
