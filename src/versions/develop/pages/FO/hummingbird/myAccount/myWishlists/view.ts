@@ -17,6 +17,9 @@ class FoMyWishlistsViewPage extends FoMyWishlistViewPageVersion implements FoMyW
 
     // Selectors
     this.headerTitle = '#wrapper h1';
+
+    // Toast: the one of the module (4.x) or of the theme (5.0)
+    this.toastText = '.wishlist-toast.isActive .wishlist-toast-text, #js-toast-container .toast.show .toast-body';
   }
 }
 

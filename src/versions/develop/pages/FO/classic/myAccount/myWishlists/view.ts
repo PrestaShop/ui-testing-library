@@ -34,7 +34,7 @@ class FoMyWishlistsViewPage extends FOBasePage implements FoMyWishlistsViewPageI
 
   private readonly modalDeleteBtnRemove: string;
 
-  private readonly toastText: string;
+  protected toastText: string;
 
   /**
    * @constructs

@@ -107,7 +107,7 @@ class CategoryPage extends FOBasePage implements FoCategoryPageInterface {
 
   private readonly wishlistModalListItem: string;
 
-  private readonly wishlistToast: string;
+  protected wishlistToast: string;
 
   private readonly addToCartIcon: (number: number) => string;
 

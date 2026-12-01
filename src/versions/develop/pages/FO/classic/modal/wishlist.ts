@@ -37,7 +37,7 @@ class FoModalWishlistPage extends FOBasePage implements FoModalWishlistPageInter
 
   public readonly modalCreateBtnCreate: string;
 
-  private readonly toastText: string;
+  protected toastText: string;
 
   /**
      * @constructs
