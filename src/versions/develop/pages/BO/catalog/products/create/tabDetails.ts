@@ -142,7 +142,7 @@ class DetailsTab extends BOBasePage implements BOProductsCreateTabDetailsPageInt
     this.tableFeaturesRow = `${this.tableFeatures} tr`;
     this.tableFeaturesRowNth = (nthChild: number) => `${this.tableFeaturesRow}:nth-child(${nthChild})`;
     this.tableFeaturesCellAction = (nthChild: number) => `${this.tableFeaturesRowNth(nthChild)} td.feature-actions`;
-    this.tableFeaturesBtnDelete = (nthChild: number) => `${this.tableFeaturesCellAction(nthChild)} button`;
+    this.tableFeaturesBtnDelete = (nthChild: number) => `${this.tableFeaturesCellAction(nthChild)} button.delete-feature-value`;
     this.manageFeaturesLink = 'div.product-features-controls + div > a';
     // Attached files section
     this.manageAllFilesLink = '#product_details div.small.font-secondary a[href*=\'sell/attachments/\']';
