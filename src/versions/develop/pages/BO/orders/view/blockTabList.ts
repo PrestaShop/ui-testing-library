@@ -98,6 +98,10 @@ class BOOrdersViewBlockTabListPage extends ViewOrderBasePage implements BOOrders
 
   private readonly trackingNumberInput: string;
 
+  private readonly markAsShippedCheckbox: string;
+
+  private readonly sendInTransitEmailCheckbox: string;
+
   private readonly carrierSelect: string;
 
   private readonly carrierSelect2: string;
@@ -249,6 +253,8 @@ class BOOrdersViewBlockTabListPage extends ViewOrderBasePage implements BOOrders
     this.updateOrderShippingModalDialog = `${this.updateOrderShippingModal} div.modal-dialog`;
     this.trackingNumberInput = `${this.updateOrderShippingModalDialog} #update_order_shipping_tracking_number`;
     this.carrierSelect = '#update_order_shipping_new_carrier_id';
+    this.markAsShippedCheckbox = '#update_order_shipping_set_shipped_state';
+    this.sendInTransitEmailCheckbox = '#update_order_shipping_send_in_transit_email';
     this.carrierSelect2 = '#select2-update_order_shipping_new_carrier_id-container';
     this.carriersSelect2Result = '#select2-update_order_shipping_new_carrier_id-results';
     this.carrierToSelect = (id: number) => `${this.carriersSelect2Result} li:nth-child(${id})`;
@@ -849,15 +855,30 @@ class BOOrdersViewBlockTabListPage extends ViewOrderBasePage implements BOOrders
   }
 
   /**
+   * Read the shipping options currently selected in the edit form.
+   * @param page {Page} Browser tab
+   */
+  async getShippingOptions(page: Page): Promise<{markAsShipped: boolean, sendInTransitEmail: boolean}> {
+    return {
+      markAsShipped: await this.isChecked(page, this.markAsShippedCheckbox),
+      sendInTransitEmail: await this.isChecked(page, this.sendInTransitEmailCheckbox),
+    };
+  }
+
+  /**
    * Set shipping details
    * @param page {Page} Browser tab
    * @param shippingData {FakerOrderShipping} Data to set on shipping form
+   * @param markAsShipped {boolean} Whether to select the shipped option, if supplied
    * @returns {Promise<string>}
    */
-  async setShippingDetails(page: Page, shippingData: FakerOrderShipping): Promise<string> {
+  async setShippingDetails(page: Page, shippingData: FakerOrderShipping, markAsShipped?: boolean): Promise<string> {
     await this.setValue(page, this.trackingNumberInput, shippingData.trackingNumber);
     await page.locator(this.carrierSelect2).click();
     await this.waitForSelectorAndClick(page, this.carrierToSelect(shippingData.carrierID));
+    if (markAsShipped !== undefined) {
+      await this.setChecked(page, this.markAsShippedCheckbox, markAsShipped);
+    }
     await page.locator(this.updateCarrierButton).click();
 
     return this.getAlertSuccessBlockParagraphContent(page);
