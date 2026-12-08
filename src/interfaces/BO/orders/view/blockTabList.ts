@@ -56,6 +56,7 @@ export interface BOOrdersViewBlockTabListPageInterface extends BOViewOrderBasePa
   getOrderNoteContent(page: Page): Promise<string>;
   getShipmentNumber(page:Page, row:number):Promise<number>;
   getShippingCarrierID(page: Page): Promise<number>;
+  getShippingOptions(page: Page): Promise<{markAsShipped: boolean, sendInTransitEmail: boolean}>;
   getStatusesNumber(page: Page): Promise<number>;
   getStatusNumber(page: Page | Frame): Promise<number>;
   getSuccessBadge(page: Page, numberOfBadges: number): Promise<string>;
@@ -85,7 +86,7 @@ export interface BOOrdersViewBlockTabListPageInterface extends BOViewOrderBasePa
   selectProductInMergeShipment(page: Page, row:number): Promise<void>;
   setDocumentNote(page: Page, note: string, row?: number): Promise<string>;
   setOrderNote(page: Page, orderNote: string): Promise<string>;
-  setShippingDetails(page: Page, shippingData: FakerOrderShipping): Promise<string>;
+  setShippingDetails(page: Page, shippingData: FakerOrderShipping, markAsShipped?: boolean): Promise<string>;
   unselectProductInSplitShipment(page: Page, row: number): Promise<void>;
   updateOrderStatus(page: Page, status: string): Promise<string>;
 }
