@@ -486,7 +486,7 @@ class BOOrdersViewBlockTabListPage extends ViewOrderBasePage implements BOOrders
     await page.locator(this.communicationDropdownButton).click();
     await page.locator(this.resendOrderConfirmationButton).click();
 
-    return this.getAlertSuccessBlockContent(page);
+    return this.getAlertSuccessBlockParagraphContent(page);
   }
 
   // Methods for documents tab
