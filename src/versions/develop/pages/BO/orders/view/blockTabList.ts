@@ -14,6 +14,12 @@ class BOOrdersViewBlockTabListPage extends ViewOrderBasePage implements BOOrders
 
   public readonly alertTextInMergeModal: string;
 
+  public readonly orderConfirmationResentMessage: string;
+
+  private readonly communicationDropdownButton: string;
+
+  private readonly resendOrderConfirmationButton: string;
+
   private readonly successBadge: string;
 
   private readonly successBadgeNth: (id: number) => string;
@@ -209,6 +215,11 @@ class BOOrdersViewBlockTabListPage extends ViewOrderBasePage implements BOOrders
       + ' indicating that it has already been shipped.';
 
     this.tabList = '.nav-tabs[role="tablist"]';
+
+    // Order communication menu
+    this.orderConfirmationResentMessage = 'The order confirmation was resent to the customer.';
+    this.communicationDropdownButton = '#order-communication';
+    this.resendOrderConfirmationButton = '[data-role="resend-order-confirmation"]';
 
     // Status tab
     this.historyTabContent = '#historyTabContent';
@@ -463,6 +474,19 @@ class BOOrdersViewBlockTabListPage extends ViewOrderBasePage implements BOOrders
     await this.waitForSelectorAndClick(page, this.resendEmailButton(row));
 
     return this.getAlertSuccessBlockParagraphContent(page);
+  }
+
+  /**
+   * Resend the order confirmation and return the success message.
+   * @param page {Page} Browser tab
+   * @returns {Promise<string>}
+   */
+  async resendOrderConfirmation(page: Page): Promise<string> {
+    // Submit the resend action from the order communication menu
+    await page.locator(this.communicationDropdownButton).click();
+    await page.locator(this.resendOrderConfirmationButton).click();
+
+    return this.getAlertSuccessBlockContent(page);
   }
 
   // Methods for documents tab
