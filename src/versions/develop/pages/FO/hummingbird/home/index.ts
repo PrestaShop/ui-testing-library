@@ -48,7 +48,8 @@ class FoHomePage extends FoHomePageClassic implements FoHomeHummingbirdPageInter
     this.newsletterRGPDBlockCheckbox = `${this.newsletterRGPDBlock} input[type="checkbox"]`;
     this.newsletterRGPDBlockLabel = `${this.newsletterRGPDBlockCheckbox} + label`;
     this.newsletterSubmitButton = `${this.newsletterBlock} [name="submitNewsletter"][value="Subscribe"]`;
-    this.subscriptionAlertMessage = `${this.newsletterBlock} div.alert`;
+    // div rendered by the theme after a page reload, p added by ps_emailsubscription >= 3.0.2 when sent by AJAX
+    this.subscriptionAlertMessage = `${this.newsletterBlock} .alert`;
 
     // Products section
     this.productsBlockTitle = (blockName: number | string) => `#content section.${blockName} h2`;
