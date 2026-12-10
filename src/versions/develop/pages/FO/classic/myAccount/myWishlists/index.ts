@@ -50,8 +50,8 @@ class FoMyWishlistsPage extends FOBasePage implements FoMyWishlistsPageInterface
     this.wishlistListItemNth = (nth: number) => `${this.wishlistListItem}:nth-child(${nth})`;
     this.wishlistListItemNthLink = (nth: number) => `${this.wishlistListItemNth(nth)} a.wishlist-list-item-link`;
     this.wishlistListItemNthTitle = (nth: number) => `${this.wishlistListItemNth(nth)} p.wishlist-list-item-title`;
-    this.wishlistListItemRight = (nth: number) => `${this.wishlistListItemNthLink(nth)} .wishlist-list-item-right`;
-    this.wishlistListItemButton1 = (nth: number) => `${this.wishlistListItemRight(nth)} > button:nth-child(1)`;
+    this.wishlistListItemRight = (nth: number) => `${this.wishlistListItemNth(nth)} .wishlist-list-item-right`;
+    this.wishlistListItemButton1 = (nth: number) => `${this.wishlistListItemRight(nth)} button >> nth=0`;
     this.wishlistListItemDropdown = (nth: number) => `${this.wishlistListItemNth(nth)} .dropdown-menu`;
     this.wishlistListItemDropdownItem = (nth: number, nthDropdown: number) => `${this.wishlistListItemDropdown(nth)} button`
       + `:nth-child(${nthDropdown})`;
@@ -118,7 +118,7 @@ class FoMyWishlistsPage extends FOBasePage implements FoMyWishlistsPageInterface
   async clickShareWishlistButton(page: Page, nth: number): Promise<void> {
     await page.locator(this.wishlistListItemButton1(nth)).click();
     if (nth > 1) {
-      await this.elementVisible(page, `${this.wishlistListItemDropdown(nth)}.show`, 3000);
+      await this.elementVisible(page, this.wishlistListItemDropdownItem(nth, 2), 3000);
       await page.locator(this.wishlistListItemDropdownItem(nth, 2)).click();
     }
   }

@@ -21,6 +21,9 @@ class FoCategoryPage extends CategoryPageVersion implements FoCategoryPageInterf
   constructor() {
     super('hummingbird');
 
+    // Wishlist toast: the one of the module (4.x) or of the theme (5.0)
+    this.wishlistToast = '.wishlist-toast.isActive .wishlist-toast-text, #js-toast-container .toast.show .toast-body';
+
     this.headerNamePage = '#js-product-list-header h1';
     this.totalProducts = '#js-product-list-top .products__count > span';
     this.productItemListDiv = '#js-product-list article.product-miniature';
