@@ -6,6 +6,7 @@ import {type Frame, type Page} from '@playwright/test';
 export interface BOOrdersViewBlockTabListPageInterface extends BOViewOrderBasePageInterface {
   readonly alertTextInSplitModal: string;
   readonly alertTextInMergeModal: string;
+  readonly orderConfirmationResentMessage: string;
 
   addTrackingNumber(page: Page, trackingNumber: string): Promise<boolean>;
   checkCarrierStatusInMergeModal(page:Page):Promise<number>;
@@ -80,6 +81,7 @@ export interface BOOrdersViewBlockTabListPageInterface extends BOViewOrderBasePa
   isOrderNoteOpened(page: Page): Promise<boolean>;
   openOrderNoteTextarea(page: Page): Promise<boolean>;
   resendEmail(page: Page, row?: number): Promise<string>;
+  resendOrderConfirmation(page: Page): Promise<string>;
   selectCarrierInMergeShipment(page: Page, carrier: string): Promise<boolean>;
   selectCarrierInSplitShipment(page:Page, carrier:string):Promise<number>;
   selectProductAndQuantityInSplitShipment(page: Page, row: number, quantity?: number): Promise<void>;
