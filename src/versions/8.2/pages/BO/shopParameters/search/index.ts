@@ -1,5 +1,5 @@
 import {type BOSearchPageInterface} from '@interfaces/BO/shopParameters/search';
-import {BOSearchPage as BOSearchPageVersion} from '@versions/develop/pages/BO/shopParameters/search';
+import {BOSearchPage as BOSearchPageVersion} from '@versions/9.2/pages/BO/shopParameters/search';
 
 /**
  * Search page, contains selectors and functions for the page
