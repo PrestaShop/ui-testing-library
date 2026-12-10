@@ -21,13 +21,17 @@ class BOSearchPage extends BOBasePage implements BOSearchPageInterface {
 
   public readonly errorMaxWordLengthInvalidMessage: string;
 
+  public readonly successfulIndexUpdateMessage: string;
+
+  public readonly successfulIndexRebuildMessage: string;
+
   private readonly aliasTabLink: string;
 
   private readonly tagsTabLink: string;
 
   private readonly indexingForm: string;
 
-  private readonly indexationLabel: (status: string) => string;
+  private readonly indexationLabel: (status: number) => string;
 
   private readonly indexedProducts: string;
 
@@ -37,13 +41,15 @@ class BOSearchPage extends BOBasePage implements BOSearchPageInterface {
 
   private readonly rebuildEntireIndexCronJobLink: string;
 
-  private readonly aliasForm: string;
+  private readonly indexingSaveFormButton: string;
 
-  private readonly searchWithinWordInput: (status: string) => string;
+  private readonly searchForm: string;
 
-  private readonly searchExactEndMatchLabel: (status: string) => string;
+  private readonly searchWithinWordInput: (status: number) => string;
 
-  private readonly fuzzySearchLabel: (status: string) => string;
+  private readonly searchExactEndMatchLabel: (status: number) => string;
+
+  private readonly fuzzySearchLabel: (status: number) => string;
 
   private readonly maximumApproximateWordsInput: string;
 
@@ -59,6 +65,8 @@ class BOSearchPage extends BOBasePage implements BOSearchPageInterface {
 
   private readonly weightInputValue: (field: string) => string;
 
+  private readonly fieldErrorMessage: (selector: string) => string;
+
   private readonly weightSaveFormButton: string;
 
   /**
@@ -72,9 +80,11 @@ class BOSearchPage extends BOBasePage implements BOSearchPageInterface {
     this.successfulCreationMessage = 'Successful creation';
     this.successfulUpdateStatusMessage = 'The status has been successfully updated.';
     this.updateSuccessMessage = 'Update successful';
-    this.settingsUpdateMessage = 'The settings have been successfully updated.';
+    this.settingsUpdateMessage = 'Update successful';
     this.errorFillFieldMessage = 'Please fill out this field.';
-    this.errorMaxWordLengthInvalidMessage = 'The Maximum word length (in characters) field is invalid.';
+    this.errorMaxWordLengthInvalidMessage = 'This value should be either positive or zero.';
+    this.successfulIndexUpdateMessage = 'The index was successfully updated.';
+    this.successfulIndexRebuildMessage = 'The index was successfully rebuilt.';
 
     // Selectors
     // Tabs
@@ -82,31 +92,32 @@ class BOSearchPage extends BOBasePage implements BOSearchPageInterface {
     this.tagsTabLink = '#subtab-AdminTags';
 
     // Indexing form
-    this.indexingForm = '#alias_fieldset_indexation';
-    this.indexationLabel = (status: string) => `#PS_SEARCH_INDEXATION_${status}`;
-    this.indexedProducts = `${this.indexingForm} div p strong`;
-    this.addMissingProductsLink = `${this.indexingForm} a.btn-link`
-      + '[href*="controller=AdminSearch&action=searchCron&ajax=1&token"]';
-    this.rebuildEntireIndexLink = `${this.indexingForm} a.btn-link`
-      + '[href*="controller=AdminSearch&action=searchCron&ajax=1&full=1&token"]';
-    this.rebuildEntireIndexCronJobLink = `${this.indexingForm} a:not(.btn-link)`
-      + '[href*="controller=AdminSearch&action=searchCron&ajax=1&full=1&token"]';
+    this.indexingForm = '#configuration_fieldset_indexation';
+    this.indexationLabel = (status: number) => `#search-indexation_indexing_${status}`;
+    this.indexedProducts = `${this.indexingForm} div.alert p strong`;
+    this.addMissingProductsLink = `${this.indexingForm} button[form="search_indexation_add_missing_form"]`;
+    this.rebuildEntireIndexLink = `${this.indexingForm} button[form="search_indexation_rebuild_form"]`;
+    this.rebuildEntireIndexCronJobLink = `${this.indexingForm} a[href*="/search/indexation/cron"]`;
+    this.indexingSaveFormButton = '#form-indexation-save-button';
 
     // Search form
-    this.aliasForm = '#alias_fieldset_search';
-    this.searchWithinWordInput = (status: string) => `#PS_SEARCH_START_${status}`;
-    this.searchExactEndMatchLabel = (status: string) => `#PS_SEARCH_END_${status}`;
-    this.fuzzySearchLabel = (status: string) => `#PS_SEARCH_FUZZY_${status}`;
-    this.maximumApproximateWordsInput = 'input[name="PS_SEARCH_FUZZY_MAX_LOOP"]';
-    this.maximumWordLengthInput = 'input[name="PS_SEARCH_MAX_WORD_LENGTH"]';
-    this.minimumWordLengthInput = 'input[name="PS_SEARCH_MINWORDLEN"]';
-    this.blacklistedWordsTextarea = (idLang: number) => `textarea[name="PS_SEARCH_BLACKLIST_${idLang}"]`;
-    this.saveFormButton = `${this.aliasForm} button[name='submitOptionsalias']`;
+    this.searchForm = '#configuration_fieldset_search';
+    this.searchWithinWordInput = (status: number) => `#search-options_search_within_word_${status}`;
+    this.searchExactEndMatchLabel = (status: number) => `#search-options_search_exact_end_match_${status}`;
+    this.fuzzySearchLabel = (status: number) => `#search-options_fuzzy_search_${status}`;
+    this.maximumApproximateWordsInput = '#search-options_fuzzy_max_words';
+    this.maximumWordLengthInput = '#search-options_max_word_length';
+    this.minimumWordLengthInput = '#search-options_min_word_length';
+    this.blacklistedWordsTextarea = (idLang: number) => `#search-options_blacklisted_words_${idLang}`;
+    this.saveFormButton = '#form-search-options-save-button';
 
     // Weight form
-    this.weightForm = '#alias_fieldset_relevance';
-    this.weightInputValue = (field: string) => `${this.weightForm} input[name="PS_SEARCH_WEIGHT_${field}"]`;
-    this.weightSaveFormButton = `${this.weightForm} button[name='submitOptionsalias']`;
+    this.weightForm = '#configuration_fieldset_relevance';
+    this.weightInputValue = (field: string) => `#search-weight_${field}`;
+    this.weightSaveFormButton = '#form-weight-save-button';
+
+    // Errors displayed under a field
+    this.fieldErrorMessage = (selector: string) => `div.form-group:has(${selector}) div.text-danger[role="alert"]`;
   }
 
   /*
@@ -174,11 +185,11 @@ class BOSearchPage extends BOBasePage implements BOSearchPageInterface {
    * @returns {Promise<string>}
    */
   async setIndexing(page: Page, toEnable: boolean = true): Promise<string> {
-    await this.setChecked(page, this.indexationLabel(toEnable ? 'on' : 'off'));
-    await this.clickAndWaitForLoadState(page, this.saveFormButton);
-    await this.elementNotVisible(page, this.indexationLabel(!toEnable ? 'on' : 'off'), 2000);
+    await this.setChecked(page, this.indexationLabel(toEnable ? 1 : 0));
+    await this.clickAndWaitForLoadState(page, this.indexingSaveFormButton);
+    await this.elementNotVisible(page, this.indexationLabel(!toEnable ? 1 : 0), 2000);
 
-    return this.getAlertSuccessBlockContent(page);
+    return this.getAlertSuccessBlockParagraphContent(page);
   }
 
   /**
@@ -187,9 +198,9 @@ class BOSearchPage extends BOBasePage implements BOSearchPageInterface {
    * @returns {Promise<string>}
    */
   async clickAddMissingProductsToIndex(page: Page): Promise<string> {
-    await page.locator(this.addMissingProductsLink).click();
+    await this.clickAndWaitForLoadState(page, this.addMissingProductsLink);
 
-    return this.getAlertSuccessBlockContent(page);
+    return this.getAlertSuccessBlockParagraphContent(page);
   }
 
   /**
@@ -198,9 +209,9 @@ class BOSearchPage extends BOBasePage implements BOSearchPageInterface {
    * @returns {Promise<string>}
    */
   async clickRebuildEntireIndex(page: Page): Promise<string> {
-    await page.locator(this.rebuildEntireIndexLink).click();
+    await this.clickAndWaitForLoadState(page, this.rebuildEntireIndexLink);
 
-    return this.getAlertSuccessBlockContent(page);
+    return this.getAlertSuccessBlockParagraphContent(page);
   }
 
   /**
@@ -209,9 +220,15 @@ class BOSearchPage extends BOBasePage implements BOSearchPageInterface {
    * @returns {Promise<void>}
    */
   async clickRebuildEntireIndexCronJobLink(page: Page): Promise<void> {
-    await page.locator(this.rebuildEntireIndexCronJobLink).click({
-      button: 'middle',
-    });
+    // The cron job URL opens in a new tab: wait for it to finish the indexation before going on
+    const [cronPage] = await Promise.all([
+      page.context().waitForEvent('page'),
+      page.locator(this.rebuildEntireIndexCronJobLink).click({
+        button: 'middle',
+      }),
+    ]);
+    await cronPage.waitForLoadState('load');
+    await cronPage.close();
   }
 
   // Methods for search form
@@ -221,7 +238,7 @@ class BOSearchPage extends BOBasePage implements BOSearchPageInterface {
    * @returns {Promise<boolean>}
    */
   async getSearchExactEndMatchStatus(page: Page): Promise<boolean> {
-    return this.isChecked(page, this.searchExactEndMatchLabel('on'));
+    return this.isChecked(page, this.searchExactEndMatchLabel(1));
   }
 
   /**
@@ -231,10 +248,10 @@ class BOSearchPage extends BOBasePage implements BOSearchPageInterface {
    * @returns {Promise<string>}
    */
   async setSearchWithinWord(page: Page, toEnable: boolean = true): Promise<string> {
-    await this.setChecked(page, this.searchWithinWordInput(toEnable ? 'on' : 'off'));
+    await this.setChecked(page, this.searchWithinWordInput(toEnable ? 1 : 0));
     await this.clickAndWaitForLoadState(page, this.saveFormButton);
 
-    return this.getAlertSuccessBlockContent(page);
+    return this.getAlertSuccessBlockParagraphContent(page);
   }
 
   /**
@@ -244,11 +261,11 @@ class BOSearchPage extends BOBasePage implements BOSearchPageInterface {
    * @returns {Promise<string>}
    */
   async setSearchExactEndMatch(page: Page, toEnable: boolean = true): Promise<string> {
-    await this.setChecked(page, this.searchExactEndMatchLabel(toEnable ? 'on' : 'off'));
+    await this.setChecked(page, this.searchExactEndMatchLabel(toEnable ? 1 : 0));
     await this.clickAndWaitForLoadState(page, this.saveFormButton);
-    await this.elementNotVisible(page, this.searchExactEndMatchLabel(!toEnable ? 'on' : 'off'), 2000);
+    await this.elementNotVisible(page, this.searchExactEndMatchLabel(!toEnable ? 1 : 0), 2000);
 
-    return this.getAlertSuccessBlockContent(page);
+    return this.getAlertSuccessBlockParagraphContent(page);
   }
 
   /**
@@ -258,11 +275,11 @@ class BOSearchPage extends BOBasePage implements BOSearchPageInterface {
    * @returns {Promise<string>}
    */
   async setFuzzySearch(page: Page, toEnable: boolean = true): Promise<string> {
-    await this.setChecked(page, this.fuzzySearchLabel(toEnable ? 'on' : 'off'));
+    await this.setChecked(page, this.fuzzySearchLabel(toEnable ? 1 : 0));
     await this.clickAndWaitForLoadState(page, this.saveFormButton);
-    await this.elementNotVisible(page, this.fuzzySearchLabel(!toEnable ? 'on' : 'off'), 2000);
+    await this.elementNotVisible(page, this.fuzzySearchLabel(!toEnable ? 1 : 0), 2000);
 
-    return this.getAlertSuccessBlockContent(page);
+    return this.getAlertSuccessBlockParagraphContent(page);
   }
 
   /**
@@ -284,7 +301,7 @@ class BOSearchPage extends BOBasePage implements BOSearchPageInterface {
     await this.setValue(page, this.maximumApproximateWordsInput, maxWords.toString());
     await this.clickAndWaitForLoadState(page, this.saveFormButton);
 
-    return this.getAlertSuccessBlockContent(page);
+    return this.getAlertSuccessBlockParagraphContent(page);
   }
 
   /**
@@ -314,7 +331,11 @@ class BOSearchPage extends BOBasePage implements BOSearchPageInterface {
       return validationMessage;
     }
 
-    return this.getTextContent(page, this.alertBlock);
+    if (await this.elementVisible(page, this.fieldErrorMessage(this.maximumWordLengthInput), 1000)) {
+      return this.getTextContent(page, this.fieldErrorMessage(this.maximumWordLengthInput));
+    }
+
+    return this.getAlertSuccessBlockParagraphContent(page);
   }
 
   /**
@@ -336,7 +357,7 @@ class BOSearchPage extends BOBasePage implements BOSearchPageInterface {
     await this.setValue(page, this.minimumWordLengthInput, length.toString());
     await this.clickAndWaitForLoadState(page, this.saveFormButton);
 
-    return this.getAlertSuccessBlockContent(page);
+    return this.getAlertSuccessBlockParagraphContent(page);
   }
 
   /**
@@ -346,7 +367,7 @@ class BOSearchPage extends BOBasePage implements BOSearchPageInterface {
    * @returns {Promise<string>}
    */
   async getBlacklistedWords(page: Page, idLang: number): Promise<string> {
-    return this.getTextContent(page, this.blacklistedWordsTextarea(idLang), false);
+    return this.getInputValue(page, this.blacklistedWordsTextarea(idLang));
   }
 
   /**
@@ -360,7 +381,7 @@ class BOSearchPage extends BOBasePage implements BOSearchPageInterface {
     await this.setValue(page, this.blacklistedWordsTextarea(idLang), words);
     await this.clickAndWaitForLoadState(page, this.saveFormButton);
 
-    return this.getAlertSuccessBlockContent(page);
+    return this.getAlertSuccessBlockParagraphContent(page);
   }
 
   /**
@@ -373,31 +394,31 @@ class BOSearchPage extends BOBasePage implements BOSearchPageInterface {
 
     switch (field) {
       case 'Product name weight':
-        selField = 'PNAME';
+        selField = 'product_name_weight';
         break;
       case 'Reference weight':
-        selField = 'REF';
+        selField = 'reference_weight';
         break;
       case 'Short description weight':
-        selField = 'SHORTDESC';
+        selField = 'short_description_weight';
         break;
       case 'Description weight':
-        selField = 'DESC';
+        selField = 'description_weight';
         break;
       case 'Category weight':
-        selField = 'CNAME';
+        selField = 'category_weight';
         break;
       case 'Brand weight':
-        selField = 'MNAME';
+        selField = 'brand_weight';
         break;
       case 'Tags weight':
-        selField = 'TAG';
+        selField = 'tags_weight';
         break;
       case 'Attributes weight':
-        selField = 'ATTRIBUTE';
+        selField = 'attributes_weight';
         break;
       case 'Features weight':
-        selField = 'FEATURE';
+        selField = 'features_weight';
         break;
       default:
         throw new Error(`The field "${field}" is not managed`);
@@ -425,9 +446,9 @@ class BOSearchPage extends BOBasePage implements BOSearchPageInterface {
    */
   async setWeightInputValue(page: Page, field: SearchWeight, value: number): Promise<string> {
     await this.setInputValue(page, this.weightInputValue(this.getWeightSelector(field)), value.toString());
-    await page.locator(this.weightSaveFormButton).click();
+    await this.clickAndWaitForLoadState(page, this.weightSaveFormButton);
 
-    return this.getAlertSuccessBlockContent(page);
+    return this.getAlertSuccessBlockParagraphContent(page);
   }
 }
 
