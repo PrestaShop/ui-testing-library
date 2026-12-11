@@ -44,6 +44,18 @@ class DetailsTab extends BOBasePage implements BOProductsCreateTabDetailsPageInt
 
   private readonly tableFeaturesBtnDelete: (nthChild: number) => string;
 
+  private readonly tableFeatureValueRowNth: (nth: number) => string;
+
+  private readonly tableFeatureValueBtnEdit: (nth: number) => string;
+
+  private readonly tableFeatureValuePreview: (nth: number) => string;
+
+  private readonly tableFeatureValueCustomInput: (nth: number, langId: number) => string;
+
+  private readonly featureValueEditorOpen: string;
+
+  private readonly featureValueEditorOption: (featureValue: string) => string;
+
   private readonly manageFeaturesLink: string;
 
   private readonly manageAllFilesLink: string;
@@ -143,6 +155,16 @@ class DetailsTab extends BOBasePage implements BOProductsCreateTabDetailsPageInt
     this.tableFeaturesRowNth = (nthChild: number) => `${this.tableFeaturesRow}:nth-child(${nthChild})`;
     this.tableFeaturesCellAction = (nthChild: number) => `${this.tableFeaturesRowNth(nthChild)} td.feature-actions`;
     this.tableFeaturesBtnDelete = (nthChild: number) => `${this.tableFeaturesCellAction(nthChild)} button.delete-feature-value`;
+    // Feature value rows only, the hidden rows of the features are skipped
+    this.tableFeatureValueRowNth = (nth: number) => `:nth-match(${this.tableFeatures} tr.product-feature-value, ${nth})`;
+    this.tableFeatureValueBtnEdit = (nth: number) => `${this.tableFeatureValueRowNth(nth)} button.edit-feature-value`;
+    this.tableFeatureValuePreview = (nth: number) => `${this.tableFeatureValueRowNth(nth)} .feature-value-preview `
+      + '.text-preview-value';
+    this.tableFeatureValueCustomInput = (nth: number, langId: number) => `${this.tableFeatureValueRowNth(nth)} `
+      + `.js-locale-input input[name$="[custom_value][${langId}]"]`;
+    this.featureValueEditorOpen = '.select2-container--open';
+    this.featureValueEditorOption = (featureValue: string) => `${this.featureValueEditorOpen} `
+      + `li.select2-results__option:text-is("${featureValue}")`;
     this.manageFeaturesLink = 'div.product-features-controls + div > a';
     // Attached files section
     this.manageAllFilesLink = '#product_details div.small.font-secondary a[href*=\'sell/attachments/\']';
@@ -312,6 +334,52 @@ class DetailsTab extends BOBasePage implements BOProductsCreateTabDetailsPageInt
       await this.waitForSelectorAndClick(page, this.tableFeaturesBtnDelete(2));
       await this.waitForSelectorAndClick(page, this.confirmDeleteFeatureButton);
     }
+  }
+
+  /**
+   * Change the value of a feature value row with its edit button
+   * @param page {Page} Browser tab
+   * @param nth {number} Position of the feature value row, starting at 1
+   * @param featureValue {string} Predefined value to pick, or the label of the custom value option
+   * @returns {Promise<void>}
+   */
+  async editFeatureValue(page: Page, nth: number, featureValue: string): Promise<void> {
+    await this.waitForSelectorAndClick(page, this.tableFeatureValueBtnEdit(nth));
+    await this.waitForSelectorAndClick(page, this.featureValueEditorOption(featureValue));
+    await this.waitForHiddenSelector(page, this.featureValueEditorOpen);
+  }
+
+  /**
+   * Get the value displayed by a predefined feature value row
+   * @param page {Page} Browser tab
+   * @param nth {number} Position of the feature value row, starting at 1
+   * @returns {Promise<string>}
+   */
+  async getFeatureValueName(page: Page, nth: number): Promise<string> {
+    return this.getTextContent(page, this.tableFeatureValuePreview(nth));
+  }
+
+  /**
+   * Get the custom value of a feature value row in a language
+   * @param page {Page} Browser tab
+   * @param nth {number} Position of the feature value row, starting at 1
+   * @param langId {number} Id of the language
+   * @returns {Promise<string>}
+   */
+  async getFeatureCustomValue(page: Page, nth: number, langId: number): Promise<string> {
+    return this.getInputValue(page, this.tableFeatureValueCustomInput(nth, langId));
+  }
+
+  /**
+   * Set the custom value of a feature value row in the language displayed
+   * @param page {Page} Browser tab
+   * @param nth {number} Position of the feature value row, starting at 1
+   * @param langId {number} Id of the language
+   * @param value {string} Value to set
+   * @returns {Promise<void>}
+   */
+  async setFeatureCustomValue(page: Page, nth: number, langId: number, value: string): Promise<void> {
+    await this.setValue(page, this.tableFeatureValueCustomInput(nth, langId), value);
   }
 
   /**
