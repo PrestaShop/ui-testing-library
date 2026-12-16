@@ -7,6 +7,8 @@ export interface BOSearchPageInterface extends BOBasePagePageInterface {
     readonly errorMaxWordLengthInvalidMessage: string;
     readonly pageTitle: string;
     readonly settingsUpdateMessage: string;
+    readonly successfulIndexRebuildMessage: string;
+    readonly successfulIndexUpdateMessage: string;
     readonly successfulUpdateStatusMessage: string;
     readonly updateSuccessMessage: string;
 
