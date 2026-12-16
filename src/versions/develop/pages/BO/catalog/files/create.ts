@@ -88,6 +88,24 @@ class BOFilesCreatePage extends BOBasePage implements BOFilesCreatePageInterface
   }
 
   /**
+   * Return input value
+   * @param page {Page} Browser tab
+   * @param inputName {string} Input to get the value of
+   * @param languageId {number} Language of the input
+   * @return {Promise<string>}
+   */
+  async getValue(page: Page, inputName: string, languageId: number): Promise<string> {
+    switch (inputName) {
+      case 'descriptions':
+        return page.inputValue(this.descriptionInput(languageId));
+      case 'names':
+        return page.inputValue(this.nameInput(languageId));
+      default:
+        throw new Error(`Input ${inputName} was not found`);
+    }
+  }
+
+  /**
    * Change language for selectors
    * @param page {Page} Browser tab
    * @param lang {string} Value oof language to change

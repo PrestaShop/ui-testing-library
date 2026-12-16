@@ -8,4 +8,5 @@ export interface BOFilesCreatePageInterface extends BOBasePagePageInterface {
 
   createEditFile(page: Page, fileData: FakerFile, save?: boolean): Promise<string | null>;
   getTextDanger(page: Page): Promise<string>;
+  getValue(page: Page, inputName: string, languageId: number): Promise<string>;
 }
