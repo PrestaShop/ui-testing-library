@@ -12,6 +12,8 @@ import {type Page} from '@playwright/test';
  * @extends FOBasePage
  */
 class ProductPage extends FOBasePage implements FoProductPageInterface {
+  public readonly messageInactiveProductPreview: string;
+
   public readonly messageNotVisibleToCustomers: string;
 
   public readonly messageAlertNotificationSaved: string;
@@ -221,6 +223,7 @@ class ProductPage extends FOBasePage implements FoProductPageInterface {
 
     // Messages
     this.messageNotVisibleToCustomers = 'This product is not visible to your customers.';
+    this.messageInactiveProductPreview = `${this.messageNotVisibleToCustomers} You can see it because you are in preview mode.`;
     this.messageAlertNotificationSaved = 'Request notification registered';
     this.messageAlertNotificationEmailInvalid = 'Your email address is invalid.';
     this.messageAlertNotificationAlreadyRegistered = 'You will be notified when this product is available.';

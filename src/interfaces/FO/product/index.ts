@@ -10,6 +10,7 @@ export interface FoProductPageInterface extends FOBasePagePageInterface {
   readonly messageAlertNotificationEmailInvalid: string;
   readonly messageAlertNotificationSaved: string;
   readonly messageCartContainsAlreadyProducts: string;
+  readonly messageInactiveProductPreview: string;
   readonly messageNotVisibleToCustomers: string;
 
   addProductReview(page: Page, productReviewData: FakerProductReview): Promise<boolean>;
