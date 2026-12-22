@@ -10,7 +10,11 @@ class FoModalWishlistPage extends FoModalWishlistPageClassic implements FoModalW
     super('hummingbird');
 
     // Modal "Add to"
-    this.modalAddToCreateNewList = `${this.modalAddTo} .modal-footer div[role="button"].wishlist-add-to-new`;
+    // 4.x renders a div, 5.0 a link
+    this.modalAddToCreateNewList = `${this.modalAddTo} .modal-footer .wishlist-add-to-new`;
+
+    // Toast: the one of the module (4.x) or of the theme (5.0)
+    this.toastText = '.wishlist-toast.isActive .wishlist-toast-text, #js-toast-container .toast.show .toast-body';
   }
 }
 
