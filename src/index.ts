@@ -243,6 +243,7 @@ export {default as boCMSPagesCreatePage} from '@pages/BO/design/pages/create';
 export {default as boCreditSlipsPage} from '@pages/BO/orders/creditSlips';
 export {default as boCustomerGroupsPage} from '@pages/BO/shopParameters/customerSettings/groups';
 export {default as boCustomerGroupsCreatePage} from '@pages/BO/shopParameters/customerSettings/groups/create';
+export {default as boCustomerGroupsViewPage} from '@pages/BO/shopParameters/customerSettings/groups/view';
 export {default as boCustomerSettingsPage} from '@pages/BO/shopParameters/customerSettings';
 export {default as boCurrenciesCreatePage} from '@pages/BO/international/localization/currencies/create';
 export {default as boCurrenciesPage} from '@pages/BO/international/localization/currencies';

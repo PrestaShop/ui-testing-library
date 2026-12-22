@@ -51,6 +51,15 @@ class BOSQLManagerCreatePage extends BOBasePage implements BOSQLManagerCreatePag
     await this.clickAndWaitForURL(page, this.saveButton);
     return this.getAlertSuccessBlockParagraphContent(page);
   }
+
+  /**
+   * Get the SQL query of the form
+   * @param page {Page} Browser tab
+   * @returns {Promise<string>}
+   */
+  async getSQLQueryValue(page: Page): Promise<string> {
+    return page.locator(this.sqlQueryTextArea).inputValue();
+  }
 }
 
 module.exports = new BOSQLManagerCreatePage();

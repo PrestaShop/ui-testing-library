@@ -7,4 +7,5 @@ export interface BOSQLManagerCreatePageInterface extends BOBasePagePageInterface
   readonly pageTitle: string;
 
   createEditSQLQuery(page: Page, sqlQueryData: FakerSqlQuery): Promise<string>;
+  getSQLQueryValue(page: Page): Promise<string>;
 }
