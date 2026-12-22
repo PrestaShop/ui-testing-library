@@ -24,6 +24,10 @@ class BOCustomerGroupsViewPage extends BOBasePage implements BOCustomerGroupsVie
 
   private readonly categoryDiscountsRow: (row: number) => string;
 
+  private readonly categoryDiscountsRowCategory: (row: number) => string;
+
+  private readonly categoryDiscountsRowReduction: (row: number) => string;
+
   private readonly gridPanel: string;
 
   private readonly gridTableHeaderTitle: string;
@@ -78,6 +82,8 @@ class BOCustomerGroupsViewPage extends BOBasePage implements BOCustomerGroupsVie
 
   private readonly bulkRemoveFromGroupLink: string;
 
+  private readonly bulkRemoveFromGroupResultAlert: string;
+
   private readonly paginationDiv: string;
 
   private readonly paginationActiveLabel: string;
@@ -107,6 +113,8 @@ class BOCustomerGroupsViewPage extends BOBasePage implements BOCustomerGroupsVie
     // Category discounts card
     this.categoryDiscountsRows = '#customer-group-category-reductions tbody tr';
     this.categoryDiscountsRow = (row: number) => `${this.categoryDiscountsRows}:nth-child(${row})`;
+    this.categoryDiscountsRowCategory = (row: number) => `${this.categoryDiscountsRow(row)} .category-reduction-breadcrumb`;
+    this.categoryDiscountsRowReduction = (row: number) => `${this.categoryDiscountsRow(row)} .category-reduction-percent`;
 
     // Members grid selectors
     this.gridPanel = '#customer_group_members_grid_panel';
@@ -147,6 +155,8 @@ class BOCustomerGroupsViewPage extends BOBasePage implements BOCustomerGroupsVie
     this.bulkEnableLink = `${this.bulkActionDropdownMenu} #customer_group_members_grid_bulk_action_enable_selection`;
     this.bulkDisableLink = `${this.bulkActionDropdownMenu} #customer_group_members_grid_bulk_action_disable_selection`;
     this.bulkRemoveFromGroupLink = `${this.bulkActionDropdownMenu} #customer_group_members_grid_bulk_action_remove_from_group`;
+    // Removing a member from their default group is refused with an error instead of the success message
+    this.bulkRemoveFromGroupResultAlert = `${this.alertSuccessBlockParagraph}, ${this.alertDangerBlockParagraph}`;
 
     // Pagination selectors
     this.paginationDiv = `${this.gridPanel} .pagination-block`;
@@ -178,9 +188,8 @@ class BOCustomerGroupsViewPage extends BOBasePage implements BOCustomerGroupsVie
 
     for (let row = 1; row <= rowsNumber; row++) {
       categoryDiscounts.push({
-        category: (await this.getTextContent(page, `${this.categoryDiscountsRow(row)} .category-reduction-breadcrumb`))
-          .replace(/\s+/g, ' '),
-        reduction: await this.getTextContent(page, `${this.categoryDiscountsRow(row)} .category-reduction-percent`),
+        category: (await this.getTextContent(page, this.categoryDiscountsRowCategory(row))).replace(/\s+/g, ' '),
+        reduction: await this.getTextContent(page, this.categoryDiscountsRowReduction(row)),
       });
     }
 
@@ -310,7 +319,7 @@ class BOCustomerGroupsViewPage extends BOBasePage implements BOCustomerGroupsVie
     await this.openBulkActionsMenu(page);
     await this.clickAndWaitForURL(page, this.bulkRemoveFromGroupLink);
 
-    return this.getTextContent(page, `${this.alertSuccessBlockParagraph}, ${this.alertDangerBlockParagraph}`);
+    return this.getTextContent(page, this.bulkRemoveFromGroupResultAlert);
   }
 
   /* Grid actions methods */
