@@ -20,6 +20,7 @@ export interface BOProductsCreateTabDetailsPageInterface extends BOBasePagePageI
     deleteFeatures(page: Page, numFeatures: number): Promise<void>;
     deleteFiles(page: Page, productData: FakerProduct): Promise<void>;
     editFeatureValue(page: Page, nth: number, featureValue: string): Promise<void>;
+    editFeatureValueToCustom(page: Page, nth: number): Promise<void>;
     getCustomizationNth(page: Page, nth: number): Promise<ProductCustomization>;
     getErrorMessageInReferencesForm(page: Page, inputNumber: number): Promise<string>;
     getFeatureCustomValue(page: Page, nth: number, langId: number): Promise<string>;

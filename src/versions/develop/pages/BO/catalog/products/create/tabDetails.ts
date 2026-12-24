@@ -56,6 +56,8 @@ class DetailsTab extends BOBasePage implements BOProductsCreateTabDetailsPageInt
 
   private readonly featureValueEditorOption: (featureValue: string) => string;
 
+  private readonly featureValueEditorCustomOption: string;
+
   private readonly manageFeaturesLink: string;
 
   private readonly manageAllFilesLink: string;
@@ -165,6 +167,8 @@ class DetailsTab extends BOBasePage implements BOProductsCreateTabDetailsPageInt
     this.featureValueEditorOpen = '.select2-container--open';
     this.featureValueEditorOption = (featureValue: string) => `${this.featureValueEditorOpen} `
       + `li.select2-results__option:text-is("${featureValue}")`;
+    // The custom value option is always the first one of the editor
+    this.featureValueEditorCustomOption = `${this.featureValueEditorOpen} li.select2-results__option:first-child`;
     this.manageFeaturesLink = 'div.product-features-controls + div > a';
     // Attached files section
     this.manageAllFilesLink = '#product_details div.small.font-secondary a[href*=\'sell/attachments/\']';
@@ -340,12 +344,24 @@ class DetailsTab extends BOBasePage implements BOProductsCreateTabDetailsPageInt
    * Change the value of a feature value row with its edit button
    * @param page {Page} Browser tab
    * @param nth {number} Position of the feature value row, starting at 1
-   * @param featureValue {string} Predefined value to pick, or the label of the custom value option
+   * @param featureValue {string} Predefined value to pick
    * @returns {Promise<void>}
    */
   async editFeatureValue(page: Page, nth: number, featureValue: string): Promise<void> {
     await this.waitForSelectorAndClick(page, this.tableFeatureValueBtnEdit(nth));
     await this.waitForSelectorAndClick(page, this.featureValueEditorOption(featureValue));
+    await this.waitForHiddenSelector(page, this.featureValueEditorOpen);
+  }
+
+  /**
+   * Turn a feature value row into a custom value with its edit button
+   * @param page {Page} Browser tab
+   * @param nth {number} Position of the feature value row, starting at 1
+   * @returns {Promise<void>}
+   */
+  async editFeatureValueToCustom(page: Page, nth: number): Promise<void> {
+    await this.waitForSelectorAndClick(page, this.tableFeatureValueBtnEdit(nth));
+    await this.waitForSelectorAndClick(page, this.featureValueEditorCustomOption);
     await this.waitForHiddenSelector(page, this.featureValueEditorOpen);
   }
 
