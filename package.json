@@ -39,7 +39,7 @@
     "gunzip-file": "^0.1.1",
     "jpeg-js": "^0.4.4",
     "js-image-generator": "^1.0.4",
-    "libsodium-wrappers": "^0.8.0",
+    "libsodium-wrappers": "^0.9.0",
     "maildev": "^3.0.0",
     "mysql2": "^3.17.1",
     "pdfjs-dist": "^6.5.438",
