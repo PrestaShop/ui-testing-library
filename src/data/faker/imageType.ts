@@ -33,7 +33,7 @@ export default class FakerImageType {
     this.id = imageTypeToCreate.id || 0;
 
     /** @type {string} Name of the image type */
-    this.name = imageTypeToCreate.name || faker.lorem.word();
+    this.name = imageTypeToCreate.name || faker.string.alpha({length: 12, casing: 'lower'});
 
     /** @type {number} Image width */
     this.width = imageTypeToCreate.width || faker.number.int({min: 100, max: 200});
